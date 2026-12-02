@@ -1,0 +1,40 @@
+# aws-cost-exporter
+
+Go Prometheus exporter for the AWS bill. Single `main.go`, no frameworks. [README](./README.md) lists the metrics.
+
+## Rules
+
+- **Never run `git add`, `git commit`, `git push`, or any git command that writes to history or remotes.** Output the commands for the user to run.
+- **Never add a `Co-Authored-By` trailer or a "Generated with Claude Code" line** to commit messages or PR descriptions.
+- **Always give a suggested commit message** when a task needs a commit.
+
+### Pre-commit safety check
+
+Before telling the user to commit, run `/security-review`. Once it says the changes are safe, offer a suggested commit message.
+
+## Philosophy: Grug-Brained Development
+
+> "Complexity very, very bad." ([grugbrain.dev](https://grugbrain.dev/))
+
+- **Say no.** Add no feature or abstraction until it earns its place.
+- **Cheapest rung that works.** Skip the feature, reuse code, standard library, a dependency already installed, one line, then build the minimum.
+- **Boring, obvious code wins.**
+- **Comments say why, in two or three lines.**
+
+## How it works
+
+- Reads `AWS/Billing EstimatedCharges` in us-east-1 once an hour with `GetMetricStatistics`, which is free-tier.
+- Takes the highest daily value per UTC month. The estimate only grows within a month, so that is the month's bill.
+- Credentials come from `AWS_SHARED_CREDENTIALS_FILE`.
+
+## Commands
+
+| Command | What it does |
+|---|---|
+| `just ci` | Lint, test and build. Run before pushing |
+| `just run` | Start locally with your AWS credentials |
+| `just test` | Tests with the race detector |
+
+## CI
+
+`.github/workflows/ci.yml` runs `test`, then `build-and-push` (ARM64, to `ghcr.io/cujarrett/aws-cost-exporter`), then `deploy`. `deploy` writes the new tag into `cluster/monitoring/aws-cost-exporter.yaml` in homelab. It needs the `HOMELAB_APP_KEY` Actions secret.
