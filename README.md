@@ -14,9 +14,10 @@ Every run rereads all 15 months. A fresh deploy has the full history on its firs
 
 ## Configuration
 
+The AWS key comes from `/secrets/aws-cost-exporter-credentials/credentials`, an AWS credentials file. The key needs `cloudwatch:GetMetricStatistics` only. Without that file, it uses your usual AWS credentials.
+
 | Variable | Default | What it does |
 |---|---|---|
-| `AWS_SHARED_CREDENTIALS_FILE` | `~/.aws/credentials` | The key file. The key needs `cloudwatch:GetMetricStatistics` only |
 | `PORT` | `8080` | Port for `/metrics` and `/healthz` |
 
 ## Cost
@@ -32,4 +33,6 @@ just run   # uses your local AWS credentials
 
 ## Deployment
 
-The manifest is `cluster/monitoring/aws-cost-exporter.yaml` in [homelab](https://github.com/cujarrett/homelab). CI writes the new image tag there on every push to `main`.
+It runs as an `Api` on the homelab platform. The files live in `aws-cost-exporter/` in [homelab-workspaces](https://github.com/cujarrett/homelab-workspaces). CI writes the new image tag there on every push to `main`.
+
+The key file comes from the `aws-cost-exporter-credentials` ManagedSecret. The exporter reads it once at startup, so a new key needs a pod restart.

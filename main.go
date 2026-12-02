@@ -26,6 +26,10 @@ const (
 	interval = time.Hour
 )
 
+// The platform mounts the aws-cost-exporter-credentials ManagedSecret here.
+// Without it, as on a laptop, the SDK uses the usual AWS credential chain.
+const credentialsFile = "/secrets/aws-cost-exporter-credentials/credentials"
+
 var (
 	billGauge = prometheus.NewGaugeVec(
 		prometheus.GaugeOpts{
@@ -117,8 +121,11 @@ func main() {
 	ctx, stop := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM)
 	defer stop()
 
-	// Credentials come from AWS_SHARED_CREDENTIALS_FILE.
-	cfg, err := config.LoadDefaultConfig(ctx, config.WithRegion(region))
+	opts := []func(*config.LoadOptions) error{config.WithRegion(region)}
+	if _, err := os.Stat(credentialsFile); err == nil {
+		opts = append(opts, config.WithSharedCredentialsFiles([]string{credentialsFile}))
+	}
+	cfg, err := config.LoadDefaultConfig(ctx, opts...)
 	if err != nil {
 		slog.Error("load AWS config", "err", err)
 		os.Exit(1)

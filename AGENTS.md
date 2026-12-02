@@ -25,7 +25,7 @@ Before telling the user to commit, run `/security-review`. Once it says the chan
 
 - Reads `AWS/Billing EstimatedCharges` in us-east-1 once an hour with `GetMetricStatistics`, which is free-tier.
 - Takes the highest daily value per UTC month. The estimate only grows within a month, so that is the month's bill.
-- Credentials come from `AWS_SHARED_CREDENTIALS_FILE`.
+- Credentials come from `/secrets/aws-cost-exporter-credentials/credentials`, the file the ManagedSecret mounts. Without it, the SDK uses the usual credential chain.
 
 ## Commands
 
@@ -37,4 +37,4 @@ Before telling the user to commit, run `/security-review`. Once it says the chan
 
 ## CI
 
-`.github/workflows/ci.yml` runs `test`, then `build-and-push` (ARM64, to `ghcr.io/cujarrett/aws-cost-exporter`), then `deploy`. `deploy` writes the new tag into `cluster/monitoring/aws-cost-exporter.yaml` in homelab. It needs the `HOMELAB_APP_KEY` Actions secret.
+`.github/workflows/ci.yml` runs `test`, then `build-and-push` (ARM64, to `ghcr.io/cujarrett/aws-cost-exporter`), then `deploy`. `deploy` writes the new tag into `aws-cost-exporter/aws-cost-exporter.yaml` in homelab-workspaces. It needs the `HOMELAB_WORKSPACES_APP_KEY` Actions secret.
