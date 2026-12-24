@@ -25,6 +25,7 @@ Before telling the user to commit, run `/security-review`. Once it says the chan
 
 - Reads `AWS/Billing EstimatedCharges` in us-east-1 once an hour with `GetMetricStatistics`, which is free-tier.
 - Takes the highest daily value per UTC month. The estimate only grows within a month, so that is the month's bill.
+- Reads each workload's last 30 days from Cost Explorer once a day, grouped by the `Namespace` tag. Each request costs $0.01, so never move it to the hourly read.
 - Credentials come from `/secrets/aws-cost-exporter-credentials/credentials`, the file the ManagedSecret mounts. Without it, the SDK uses the usual credential chain.
 
 ## Commands

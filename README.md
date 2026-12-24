@@ -1,6 +1,6 @@
 # aws-cost-exporter
 
-Publishes the AWS bill as Prometheus metrics. It reads AWS's own bill estimate from CloudWatch once an hour.
+Publishes the AWS bill as Prometheus metrics. The account's bill comes from CloudWatch once an hour. Each workload's share comes from Cost Explorer once a day.
 
 ## Metrics
 
@@ -8,13 +8,20 @@ Publishes the AWS bill as Prometheus metrics. It reads AWS's own bill estimate f
 |---|---|
 | `aws_bill_usd{month="2026-11"}` | The bill for one calendar month (UTC), for every month CloudWatch still keeps, about 15 |
 | `aws_bill_month_to_date_usd` | The bill so far this month |
+| `aws_workload_bill_30d_usd{workload="foo", service="Amazon DynamoDB"}` | What AWS billed one workload over the last 30 full days (UTC), by service. Spend with no workload tag is `untagged` |
 | `aws_bill_last_success_timestamp_seconds` | When the last CloudWatch read worked |
+
+## Workload tag
+
+The homelab platform tags each AWS resource it makes with `Namespace`. AWS bills by that tag once it is on in [Cost allocation tags](https://us-east-1.console.aws.amazon.com/billing/home#/tags). AWS can take a day to show a new tag there, and another day to start using it.
+
+## History
 
 Every run rereads all 15 months. A fresh deploy has the full history on its first scrape, and an outage fills itself in on the next run.
 
 ## Configuration
 
-The AWS key comes from `/secrets/aws-cost-exporter-credentials/credentials`, an AWS credentials file. The key needs `cloudwatch:GetMetricStatistics` only. Without that file, it uses your usual AWS credentials.
+The AWS key comes from `/secrets/aws-cost-exporter-credentials/credentials`, an AWS credentials file. The key needs `cloudwatch:GetMetricStatistics` and `ce:GetCostAndUsage` only. Without that file, it uses your usual AWS credentials.
 
 | Variable | Default | What it does |
 |---|---|---|
@@ -23,6 +30,8 @@ The AWS key comes from `/secrets/aws-cost-exporter-credentials/credentials`, an 
 ## Cost
 
 `GetMetricStatistics` falls in CloudWatch's free tier of 1 million requests a month. One read an hour is about 720.
+
+Cost Explorer charges $0.01 a request. One read a day is about $0.30 a month, and each restart adds one read.
 
 ## Run
 
